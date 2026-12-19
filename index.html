@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>全球博士论文与神学聚合检索 + 译文辅助</title>
+  <title>全球博士论文与神学聚合检索 + 专业术语互译</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 860px;
-      margin: 32px auto;
+      max-width: 880px;
+      margin: 30px auto;
       padding: 0 18px;
       background: #f5f7fa;
       color: #222;
@@ -19,22 +19,23 @@
       border-radius: 12px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
-    h1 { font-size: 22px; margin: 0 0 14px; text-align: center; }
+    h1 { font-size: 22px; margin: 0 0 16px; text-align: center; }
     .search-box { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-    input[type="text"], textarea {
-      width: 100%;
+    input[type="text"], textarea, select {
       box-sizing: border-box;
-      padding: 11px 14px;
-      font-size: 15px;
+      padding: 10px 12px;
+      font-size: 14px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       outline: none;
       font-family: inherit;
+      background: #fff;
     }
-    .search-box input { flex: 1; min-width: 240px; }
-    input[type="text"]:focus, textarea:focus { border-color: #2563eb; }
+    .search-box input { flex: 1; min-width: 240px; font-size: 15px; }
+    textarea { width: 100%; }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: #2563eb; }
     button {
-      padding: 10px 16px;
+      padding: 10px 15px;
       font-size: 14px;
       background: #2563eb;
       color: #fff;
@@ -44,16 +45,8 @@
       white-space: nowrap;
     }
     button:hover { background: #1d4ed8; }
-    .notice {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      display: none;
-    }
+    button.secondary { background: #475569; }
+    button.secondary:hover { background: #334155; }
     .section-title {
       font-size: 13px;
       color: #475569;
@@ -78,64 +71,107 @@
     }
     .link-btn:hover { background: #eef2ff; border-color: #93c5fd; }
     .link-btn span { display: block; font-size: 12px; color: #64748b; margin-top: 2px; }
-    .tr-bar { display: flex; gap: 10px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+    .tr-bar { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
     .tr-result {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 12px 14px;
-      min-height: 44px;
-      font-size: 14px;
+      min-height: 46px;
+      font-size: 15px;
       line-height: 1.6;
       white-space: pre-wrap;
     }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      margin-bottom: 6px;
+    }
+    .badge.api { background: #dbeafe; color: #1e40af; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>全球博士论文 &amp; 神学聚合检索</h1>
-    <div class="search-box">
-      <input type="text" id="q" placeholder="建议输入英文/法文关键词，例如：predestination 或 Karl Barth" autofocus>
-      <button onclick="updateLinks()">更新链接</button>
-    </div>
-    <div class="notice" id="zhNotice"></div>
 
-    <div class="section-title">一、动态检索直达（带修正后的布尔语法）</div>
+    <div class="section-title" style="margin-top: 4px;">一、专业术语互译（源语言 / 目标语言可选，优先匹配神学术语库）</div>
+    <textarea id="srcText" rows="2" placeholder="输入中文、英文、法文等术语或论文题目/摘要，例如：预定论、因信称义、三位一体、基督论..."></textarea>
+    <div class="tr-bar">
+      <select id="srcLang">
+        <option value="zh-CN" selected>源语言：中文 (简体)</option>
+        <option value="zh-TW">源语言：中文 (繁体)</option>
+        <option value="en">源语言：英语 (EN)</option>
+        <option value="fr">源语言：法语 (FR)</option>
+        <option value="de">源语言：德语 (DE)</option>
+        <option value="la">源语言：拉丁语 (LA)</option>
+        <option value="el">源语言：希腊语 (EL)</option>
+        <option value="he">源语言：希伯来语 (HE)</option>
+        <option value="autodetect">源语言：自动识别</option>
+      </select>
+      <button type="button" class="secondary" onclick="swapLangs()" title="互换语言">⇄</button>
+      <select id="tgtLang">
+        <option value="en" selected>目标语言：英语 (EN)</option>
+        <option value="fr">目标语言：法语 (FR)</option>
+        <option value="de">目标语言：德语 (DE)</option>
+        <option value="la">目标语言：拉丁语 (LA)</option>
+        <option value="el">目标语言：希腊语 (EL)</option>
+        <option value="he">目标语言：希伯来语 (HE)</option>
+        <option value="zh-CN">目标语言：中文 (简体)</option>
+        <option value="zh-TW">目标语言：中文 (繁体)</option>
+      </select>
+      <button type="button" onclick="translateText()">开始翻译</button>
+      <button type="button" class="secondary" onclick="useTranslationForSearch()">用译文直接搜索论文</button>
+    </div>
+    <div class="tr-result" id="trOut">译文将显示在这里（神学常见词会优先给出学术译法，避免被翻成日常用词）。</div>
+
+    <div class="section-title">二、博士论文检索框（建议填入外文关键词）</div>
+    <div class="search-box">
+      <input type="text" id="q" placeholder="例如：predestination、Karl Barth 或 théologie systématique" autofocus>
+      <button type="button" onclick="updateLinks()">更新链接</button>
+    </div>
+
+    <div class="section-title">三、动态检索直达（已修正 OR 优先级）</div>
     <div class="links" id="search-links"></div>
 
-    <div class="section-title">二、前文提到的学术论文平台主页 / 库入口</div>
+    <div class="section-title">四、全球综合 / 国家级 / 神学与高校论文库入口</div>
     <div class="links" id="directory-links"></div>
-
-    <div class="section-title">三、外文题目 / 摘要翻译为中文</div>
-    <textarea id="srcText" rows="3" placeholder="粘贴英文、法文、德文等论文题目或摘要..."></textarea>
-    <div class="tr-bar">
-      <select id="srcLang" style="padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
-        <option value="autodetect">自动识别语种</option>
-        <option value="en">英语 (EN)</option>
-        <option value="fr">法语 (FR)</option>
-        <option value="de">德语 (DE)</option>
-        <option value="la">拉丁语 (LA)</option>
-      </select>
-      <button onclick="translateToZh()">翻译成中文</button>
-      <button onclick="copyQueryToTranslate()" style="background:#475569;">把上方关键词填入翻译</button>
-    </div>
-    <div class="tr-result" id="trOut">译文将显示在这里（免费接口适合短句与摘要；整篇 PDF 建议用浏览器翻译或直接发给 AI）。</div>
   </div>
 
   <script>
     const input = document.getElementById('q');
-    const notice = document.getElementById('zhNotice');
+    const srcText = document.getElementById('srcText');
+    const srcLang = document.getElementById('srcLang');
+    const tgtLang = document.getElementById('tgtLang');
+    const trOut = document.getElementById('trOut');
     const searchContainer = document.getElementById('search-links');
     const dirContainer = document.getElementById('directory-links');
 
-    const zhTheologyMap = {
-      '预定': 'predestination',
-      '预定论': 'predestination',
-      '拣选': 'election',
-      '因信称义': 'justification by faith',
-      '三位一体': 'trinity',
-      '基督教神学': 'Christian theology',
-      '系统神学': 'systematic theology'
+    let lastTranslated = '';
+
+    // 常见神学专业词库（避免机翻误翻，如“预定”被翻成 booking）
+    const theologyGlossary = {
+      '预定': { en: 'predestination', fr: 'prédestination', de: 'Prädestination', la: 'praedestinatio', el: 'προορισμός' },
+      '预定论': { en: 'predestination', fr: 'prédestination', de: 'Prädestinationslehre', la: 'praedestinatio', el: 'προορισμός' },
+      '双重预定论': { en: 'double predestination', fr: 'double prédestination', de: 'doppelte Prädestination', la: 'praedestinatio gemina' },
+      '拣选': { en: 'election', fr: 'élection divine', de: 'Erwählung', la: 'electio' },
+      '因信称义': { en: 'justification by faith', fr: 'justification par la foi', de: 'Rechtfertigung aus Glauben', la: 'iustificatio sola fide' },
+      '唯独圣经': { en: 'sola scriptura', fr: 'sola scriptura', de: 'sola scriptura', la: 'sola scriptura' },
+      '三位一体': { en: 'Trinity', fr: 'Trinité', de: 'Trinität', la: 'Trinitas' },
+      '基督论': { en: 'Christology', fr: 'christologie', de: 'Christologie', la: 'christologia' },
+      '圣灵论': { en: 'pneumatology', fr: 'pneumatologie', de: 'Pneumatologie' },
+      '末世论': { en: 'eschatology', fr: 'eschatologie', de: 'Eschatologie' },
+      '救赎论': { en: 'soteriology', fr: 'sotériologie', de: 'Soteriologie' },
+      '教会论': { en: 'ecclesiology', fr: 'ecclésiologie', de: 'Ekklesiologie' },
+      '系统神学': { en: 'systematic theology', fr: 'théologie systématique', de: 'systematische Theologie', la: 'theologia systematica' },
+      '圣经神学': { en: 'biblical theology', fr: 'théologie biblique', de: 'biblische Theologie' },
+      '基督教神学': { en: 'Christian theology', fr: 'théologie chrétienne', de: 'christliche Theologie' },
+      '成圣': { en: 'sanctification', fr: 'sanctification', de: 'Heiligung', la: 'sanctificatio' },
+      '恩典': { en: 'grace', fr: 'grâce', de: 'Gnade', la: 'gratia' },
+      '圣餐': { en: 'Eucharist', fr: 'eucharistie', de: 'Eucharistie', la: 'eucharistia' }
     };
 
     const platforms = [
@@ -158,66 +194,26 @@
       { name: 'Cambridge Apollo', desc: '高校 · 剑桥大学仓储', url: 'https://www.repository.cam.ac.uk/' }
     ];
 
-    function updateLinks() {
-      const raw = input.value.trim();
-      const hasCJK = /[\u4e00-\u9fff]/.test(raw);
-      const mapped = zhTheologyMap[raw] || raw || 'predestination';
-
-      if (hasCJK) {
-        notice.style.display = 'block';
-        notice.innerHTML = zhTheologyMap[raw]
-          ? `检测到中文词“${raw}”，外文库检索已自动映射为 <strong>${mapped}</strong>（避免被 Google 丢弃中文词后返回无关英文 PDF）。`
-          : `检测到中文词“${raw}”：英文博士论文 PDF 通常不含中文，建议先在下方翻译成英文/法文后再搜，或直接点 CNKI / 华艺。`;
-      } else {
-        notice.style.display = 'none';
-      }
-
-      const qRaw = encodeURIComponent(raw || 'predestination');
-      const qMapped = encodeURIComponent(mapped);
-      const theoQuery = encodeURIComponent(`"${mapped}" ("Christian theology" OR "systematic theology") (dissertation OR thesis) filetype:pdf`);
-
-      const searchSites = [
-        { name: 'Google 神学 PDF（已加括号）', desc: '修正 OR 优先级', url: `https://www.google.com/search?q=${theoQuery}` },
-        { name: 'Google Scholar (PDF)', desc: '优先全文论文', url: `https://scholar.google.com/scholar?q=${encodeURIComponent(mapped + ' dissertation filetype:pdf')}` },
-        { name: 'OATD 检索', desc: '全球开放获取论文', url: `https://oatd.org/oatd/search?q=${qMapped}` },
-        { name: 'PQDT Open 检索', desc: '开放获取博论', url: `https://pqdtopen.proquest.com/results.html?QryTxt=${qMapped}` },
-        { name: 'theses.fr 检索', desc: '法国博士论文', url: `https://theses.fr/resultats?q=${qRaw}` },
-        { name: 'CORE 检索', desc: '全文文献库', url: `https://core.ac.uk/search?q=${qMapped}` }
-      ];
-
-      searchContainer.innerHTML = searchSites.map(s =>
-        `<a class="link-btn" href="${s.url}" target="_blank" rel="noopener">${s.name}<span>${s.desc}</span></a>`
-      ).join('');
+    function swapLangs() {
+      if (srcLang.value === 'autodetect') return;
+      const tmp = srcLang.value;
+      srcLang.value = tgtLang.value;
+      tgtLang.value = tmp;
     }
 
-    function renderDirectories() {
-      dirContainer.innerHTML = platforms.map(p =>
-        `<a class="link-btn" href="${p.url}" target="_blank" rel="noopener">${p.name}<span>${p.desc}</span></a>`
-      ).join('');
-    }
-
-    function copyQueryToTranslate() {
-      document.getElementById('srcText').value = input.value.trim();
-    }
-
-    async function translateToZh() {
-      const text = document.getElementById('srcText').value.trim();
-      const out = document.getElementById('trOut');
-      const srcLang = document.getElementById('srcLang').value;
+    async function translateText() {
+      const text = srcText.value.trim();
       if (!text) return;
-      out.textContent = '正在翻译...';
-      try {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(srcLang + '|zh-CN')}`);
-        const data = await res.json();
-        out.textContent = data?.responseData?.translatedText || '未返回译文，请稍后再试。';
-      } catch (e) {
-        out.textContent = '翻译请求失败（可能是网络限制或超出免费额度），可直接复制文本发给 AI 翻译。';
-      }
-    }
+      const s = srcLang.value;
+      const t = tgtLang.value;
 
-    input.addEventListener('input', updateLinks);
-    renderDirectories();
-    updateLinks();
-  </script>
-</body>
-</html>
+      // 优先命中本地神学词库（当源语言是中文且目标语种在词库中存在时）
+      if ((s === 'zh-CN' || s === 'zh-TW' || s === 'autodetect') && theologyGlossary[text]?.[t]) {
+        lastTranslated = theologyGlossary[text][t];
+        trOut.innerHTML = `<span class="badge">神学专业词库命中</span>\n<strong>${lastTranslated}</strong>`;
+        return;
+      }
+
+      trOut.textContent = '正在翻译...';
+      try {
+        const res = await fetch(`
