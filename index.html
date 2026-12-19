@@ -7,33 +7,34 @@
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 780px;
-      margin: 36px auto;
-      padding: 0 20px;
+      max-width: 860px;
+      margin: 32px auto;
+      padding: 0 18px;
       background: #f5f7fa;
       color: #222;
     }
     .card {
       background: #fff;
-      padding: 28px;
+      padding: 26px;
       border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
-    h1 { font-size: 22px; margin: 0 0 16px; text-align: center; }
-    .search-box { display: flex; gap: 10px; margin-bottom: 12px; }
+    h1 { font-size: 22px; margin: 0 0 14px; text-align: center; }
+    .search-box { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
     input[type="text"], textarea {
       width: 100%;
       box-sizing: border-box;
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 15px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       outline: none;
       font-family: inherit;
     }
+    .search-box input { flex: 1; min-width: 240px; }
     input[type="text"]:focus, textarea:focus { border-color: #2563eb; }
     button {
-      padding: 11px 16px;
+      padding: 10px 16px;
       font-size: 14px;
       background: #2563eb;
       color: #fff;
@@ -43,30 +44,39 @@
       white-space: nowrap;
     }
     button:hover { background: #1d4ed8; }
+    .notice {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
     .section-title {
       font-size: 13px;
-      color: #64748b;
-      margin: 20px 0 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      color: #475569;
+      margin: 22px 0 10px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
     }
     .links {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 10px;
     }
     .link-btn {
       display: block;
       padding: 10px 12px;
-      background: #f1f5f9;
+      background: #f8fafc;
       color: #0f172a;
       text-decoration: none;
       border-radius: 8px;
       font-size: 14px;
       border: 1px solid #e2e8f0;
     }
-    .link-btn:hover { background: #e2e8f0; }
+    .link-btn:hover { background: #eef2ff; border-color: #93c5fd; }
     .link-btn span { display: block; font-size: 12px; color: #64748b; margin-top: 2px; }
     .tr-bar { display: flex; gap: 10px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
     .tr-result {
@@ -83,19 +93,20 @@
 </head>
 <body>
   <div class="card">
-    <h1>全球博士论文 & 神学聚合检索</h1>
+    <h1>全球博士论文 &amp; 神学聚合检索</h1>
     <div class="search-box">
-      <input type="text" id="q" placeholder="输入关键词或论文题目，例如：Karl Barth 或 théologie systématique" autofocus>
+      <input type="text" id="q" placeholder="建议输入英文/法文关键词，例如：predestination 或 Karl Barth" autofocus>
       <button onclick="updateLinks()">更新链接</button>
     </div>
+    <div class="notice" id="zhNotice"></div>
 
-    <div class="section-title">全球综合博士论文（开放获取优先）</div>
-    <div class="links" id="general-links"></div>
+    <div class="section-title">一、动态检索直达（带修正后的布尔语法）</div>
+    <div class="links" id="search-links"></div>
 
-    <div class="section-title">神学 / 宗教研究 专项直搜</div>
-    <div class="links" id="theology-links"></div>
+    <div class="section-title">二、前文提到的学术论文平台主页 / 库入口</div>
+    <div class="links" id="directory-links"></div>
 
-    <div class="section-title">外文题目 / 摘要翻译为中文</div>
+    <div class="section-title">三、外文题目 / 摘要翻译为中文</div>
     <textarea id="srcText" rows="3" placeholder="粘贴英文、法文、德文等论文题目或摘要..."></textarea>
     <div class="tr-bar">
       <select id="srcLang" style="padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1;">
@@ -113,35 +124,75 @@
 
   <script>
     const input = document.getElementById('q');
-    const generalContainer = document.getElementById('general-links');
-    const theologyContainer = document.getElementById('theology-links');
+    const notice = document.getElementById('zhNotice');
+    const searchContainer = document.getElementById('search-links');
+    const dirContainer = document.getElementById('directory-links');
+
+    const zhTheologyMap = {
+      '预定': 'predestination',
+      '预定论': 'predestination',
+      '拣选': 'election',
+      '因信称义': 'justification by faith',
+      '三位一体': 'trinity',
+      '基督教神学': 'Christian theology',
+      '系统神学': 'systematic theology'
+    };
+
+    const platforms = [
+      { name: 'ProQuest PQDT Open', desc: '综合 · 开放获取学位论文', url: 'https://pqdtopen.proquest.com/' },
+      { name: 'OATD', desc: '综合 · 全球开放获取论文', url: 'https://oatd.org/' },
+      { name: 'NDLTD', desc: '综合 · 国际电子学位论文联盟', url: 'https://ndltd.org/' },
+      { name: '英国 EThOS / BL', desc: '英国 · 大英图书馆学位论文', url: 'https://ethos.bl.uk/' },
+      { name: '法国 theses.fr', desc: '法国 · 全高校博士论文库', url: 'https://theses.fr/' },
+      { name: 'CNKI 中国知网', desc: '中文 · 硕博论文库', url: 'https://www.cnki.net/' },
+      { name: '华艺 Airiti Library', desc: '繁中 · 博硕士论文与神学', url: 'https://www.airitilibrary.com/' },
+      { name: 'CORE', desc: '综合 · 开放获取全文聚合', url: 'https://core.ac.uk/' },
+      { name: 'Google Scholar', desc: '综合 · 学术检索', url: 'https://scholar.google.com/' },
+      { name: 'TREN', desc: '神学 · 神学院博硕论文', url: 'https://www.tren.com/' },
+      { name: 'Global DTL', desc: '神学 · 全球数字神学图书馆', url: 'https://www.globaldtl.org/' },
+      { name: 'ATLA', desc: '神学 · 宗教与神学数据库', url: 'https://www.atla.com/' },
+      { name: 'Princeton Seminary', desc: '高校 · 普林斯顿神学院库', url: 'https://library.ptsem.edu/' },
+      { name: 'Harvard DASH', desc: '高校 · 哈佛开放获取库', url: 'https://dash.harvard.edu/' },
+      { name: 'Yale EliScholar', desc: '高校 · 耶鲁开放获取库', url: 'https://elischolar.library.yale.edu/' },
+      { name: 'Oxford ORA', desc: '高校 · 牛津大学仓储', url: 'https://ora.ox.ac.uk/' },
+      { name: 'Cambridge Apollo', desc: '高校 · 剑桥大学仓储', url: 'https://www.repository.cam.ac.uk/' }
+    ];
 
     function updateLinks() {
-      const raw = input.value.trim() || 'systematic theology';
-      const q = encodeURIComponent(raw);
+      const raw = input.value.trim();
+      const hasCJK = /[\u4e00-\u9fff]/.test(raw);
+      const mapped = zhTheologyMap[raw] || raw || 'predestination';
 
-      const generalSites = [
-        { name: 'Google Scholar (PDF)', desc: '优先筛选全文 PDF', url: `https://scholar.google.com/scholar?q=${encodeURIComponent(raw + ' dissertation filetype:pdf')}` },
-        { name: 'OATD 开放获取论文', desc: '全球免费博硕士论文', url: `https://oatd.org/oatd/search?q=${q}` },
-        { name: 'ProQuest PQDT Open', desc: '权威免费开放获取库', url: `https://pqdtopen.proquest.com/results.html?QryTxt=${q}` },
-        { name: '法国 theses.fr', desc: '法国全高校博士论文', url: `https://theses.fr/resultats?q=${q}` },
-        { name: '英国 EThOS', desc: '大英图书馆学位论文', url: `https://ethos.bl.uk/SearchResults.do?searchTerm=${q}` },
-        { name: 'CORE 学术全文库', desc: '全球开放获取文献', url: `https://core.ac.uk/search?q=${q}` }
+      if (hasCJK) {
+        notice.style.display = 'block';
+        notice.innerHTML = zhTheologyMap[raw]
+          ? `检测到中文词“${raw}”，外文库检索已自动映射为 <strong>${mapped}</strong>（避免被 Google 丢弃中文词后返回无关英文 PDF）。`
+          : `检测到中文词“${raw}”：英文博士论文 PDF 通常不含中文，建议先在下方翻译成英文/法文后再搜，或直接点 CNKI / 华艺。`;
+      } else {
+        notice.style.display = 'none';
+      }
+
+      const qRaw = encodeURIComponent(raw || 'predestination');
+      const qMapped = encodeURIComponent(mapped);
+      const theoQuery = encodeURIComponent(`"${mapped}" ("Christian theology" OR "systematic theology") (dissertation OR thesis) filetype:pdf`);
+
+      const searchSites = [
+        { name: 'Google 神学 PDF（已加括号）', desc: '修正 OR 优先级', url: `https://www.google.com/search?q=${theoQuery}` },
+        { name: 'Google Scholar (PDF)', desc: '优先全文论文', url: `https://scholar.google.com/scholar?q=${encodeURIComponent(mapped + ' dissertation filetype:pdf')}` },
+        { name: 'OATD 检索', desc: '全球开放获取论文', url: `https://oatd.org/oatd/search?q=${qMapped}` },
+        { name: 'PQDT Open 检索', desc: '开放获取博论', url: `https://pqdtopen.proquest.com/results.html?QryTxt=${qMapped}` },
+        { name: 'theses.fr 检索', desc: '法国博士论文', url: `https://theses.fr/resultats?q=${qRaw}` },
+        { name: 'CORE 检索', desc: '全文文献库', url: `https://core.ac.uk/search?q=${qMapped}` }
       ];
 
-      const theologySites = [
-        { name: 'Google 神学博士 PDF', desc: 'theology + dissertation', url: `https://www.google.com/search?q=${encodeURIComponent(raw + ' "Christian theology" OR "systematic theology" dissertation filetype:pdf')}` },
-        { name: 'TREN 神学论文库', desc: '神学院 Th.D / Ph.D', url: `https://www.tren.com/search/search.cfm?search=${q}` },
-        { name: 'Yale EliScholar', desc: '耶鲁开放获取库', url: `https://elischolar.library.yale.edu/do/search/?q=${q}` },
-        { name: 'Harvard DASH', desc: '哈佛开放获取库', url: `https://dash.harvard.edu/discover?query=${q}` }
-      ];
-
-      generalContainer.innerHTML = generalSites.map(s =>
+      searchContainer.innerHTML = searchSites.map(s =>
         `<a class="link-btn" href="${s.url}" target="_blank" rel="noopener">${s.name}<span>${s.desc}</span></a>`
       ).join('');
+    }
 
-      theologyContainer.innerHTML = theologySites.map(s =>
-        `<a class="link-btn" href="${s.url}" target="_blank" rel="noopener">${s.name}<span>${s.desc}</span></a>`
+    function renderDirectories() {
+      dirContainer.innerHTML = platforms.map(p =>
+        `<a class="link-btn" href="${p.url}" target="_blank" rel="noopener">${p.name}<span>${p.desc}</span></a>`
       ).join('');
     }
 
@@ -156,8 +207,7 @@
       if (!text) return;
       out.textContent = '正在翻译...';
       try {
-        const langpair = `${srcLang}|zh-CN`;
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(langpair)}`);
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(srcLang + '|zh-CN')}`);
         const data = await res.json();
         out.textContent = data?.responseData?.translatedText || '未返回译文，请稍后再试。';
       } catch (e) {
@@ -166,6 +216,7 @@
     }
 
     input.addEventListener('input', updateLinks);
+    renderDirectories();
     updateLinks();
   </script>
 </body>
