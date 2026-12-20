@@ -1,242 +1,249 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>全球博士论文与神学聚合检索 + 专业术语互译</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 900px;
-      margin: 28px auto;
-      padding: 0 18px;
-      background: #f5f7fa;
-      color: #222;
-    }
-    .card {
-      background: #fff;
-      padding: 26px;
-      border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
-    }
-    h1 { font-size: 22px; margin: 0 0 18px; text-align: center; }
-    .search-box { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-    input[type="text"], textarea, select {
-      box-sizing: border-box;
-      padding: 10px 12px;
-      font-size: 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      outline: none;
-      font-family: inherit;
-      background: #fff;
-    }
-    .search-box input { flex: 1; min-width: 240px; font-size: 15px; }
-    textarea { width: 100%; }
-    input[type="text"]:focus, textarea:focus, select:focus { border-color: #2563eb; }
-    button {
-      padding: 10px 15px;
-      font-size: 14px;
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    button:hover { background: #1d4ed8; }
-    button.secondary { background: #475569; }
-    button.secondary:hover { background: #334155; }
-    .section-title {
-      font-size: 13px;
-      color: #475569;
-      margin: 22px 0 10px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-    .links {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 10px;
-    }
-    .link-btn {
-      display: block;
-      padding: 10px 12px;
-      background: #f8fafc;
-      color: #0f172a;
-      text-decoration: none;
-      border-radius: 8px;
-      font-size: 14px;
-      border: 1px solid #e2e8f0;
-    }
-    .link-btn:hover { background: #eef2ff; border-color: #93c5fd; }
-    .link-btn span { display: block; font-size: 12px; color: #64748b; margin-top: 2px; }
-    .tr-bar { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
-    .tr-result {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 12px 14px;
-      min-height: 46px;
-      font-size: 15px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-    }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #dcfce7;
-      color: #166534;
-      margin-right: 6px;
-    }
-    .badge.api { background: #dbeafe; color: #1e40af; }
-    .badge.err { background: #fee2e2; color: #991b1b; }
-    .err-log {
-      margin-top: 16px;
-      font-size: 12px;
-      color: #991b1b;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      padding: 8px 12px;
-      border-radius: 8px;
-      display: none;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>博士论文检索台</title>
+<style>
+:root{--bg:#EDF0F2;--panel:#F8FAFB;--ink:#16222C;--mute:#5B6B78;--line:#C5CED6;--acc:#7A1F2B;--accfg:#fff;--ok:#1F5A3C}
+@media (prefers-color-scheme:dark){:root{--bg:#10171D;--panel:#18222A;--ink:#E4EAEE;--mute:#93A3AF;--line:#2E3D49;--acc:#D4707C;--accfg:#10171D;--ok:#6CC59A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 18px 64px}
+h1,h2{font-family:"Noto Serif SC","Songti SC","Source Han Serif SC",Georgia,serif;font-weight:700;margin:0}
+h1{font-size:2rem;letter-spacing:.04em}
+.lead{color:var(--mute);margin:6px 0 28px;max-width:60ch}
+section{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px 20px 22px;margin-bottom:18px}
+h2{font-size:1.2rem;margin-bottom:12px;display:flex;gap:10px;align-items:baseline}
+h2 i{font:700 .95rem Georgia,serif;color:var(--acc);border:1px solid var(--acc);border-radius:50%;width:1.7em;height:1.7em;display:inline-grid;place-items:center;flex:none}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:9px 10px}
+textarea{min-height:76px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.row>div{flex:1 1 150px}
+.row>.sw{flex:0 0 auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:3px;padding:8px 14px}
+button.p{background:var(--acc);color:var(--accfg)}
+button:hover{filter:brightness(1.1)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.out{margin-top:12px;border-left:3px solid var(--acc);padding:8px 12px;background:var(--bg);min-height:2.6em;white-space:pre-wrap;word-break:break-word}
+.tag{font-size:.8rem;color:var(--mute);margin-top:4px}
+.tag.ok{color:var(--ok)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{padding:2px 10px;font-size:.85rem;border-color:var(--line);color:var(--ink)}
+.opts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:.92rem}
+.opts label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)}
+.opts input{width:auto}
+.q{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;background:var(--bg);border:1px dashed var(--line);padding:8px 10px;margin-top:10px;word-break:break-all}
+.warn{color:var(--acc);font-size:.88rem;margin-top:6px}
+h3{font-size:.95rem;margin:18px 0 6px;color:var(--mute);font-weight:600}
+.src{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.src a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:8px 10px;background:var(--bg)}
+.src a:hover{border-color:var(--acc)}
+.src b{display:block;color:var(--acc)}
+.src span{font-size:.82rem;color:var(--mute)}
+.hint{font-size:.85rem;color:var(--mute);margin-top:10px}
+dl{margin:10px 0 0;font-size:.9rem}dt{display:inline;font-weight:600}dd{display:inline;margin:0 12px 0 4px}
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>全球博士论文 &amp; 神学聚合检索</h1>
+<main>
+<h1>博士论文检索台</h1>
+<p class="lead">翻译检索词，生成检索式，一次跳转到各大论文库。优先使用内置神学词库，未收录的词才用机器翻译。</p>
 
-    <div class="section-title" style="margin-top: 4px;">一、专业术语互译（源语言 / 目标语言可选，优先匹配神学术语库）</div>
-    <textarea id="srcText" rows="2" placeholder="输入或粘贴中文/英文/法文术语，例如：预定论、阿米什人、因信称义、三位一体..."></textarea>
-    <div class="tr-bar">
-      <select id="srcLang">
-        <option value="zh-CN" selected>源语言：中文 (简体)</option>
-        <option value="zh-TW">源语言：中文 (繁体)</option>
-        <option value="en">源语言：英语 (EN)</option>
-        <option value="fr">源语言：法语 (FR)</option>
-        <option value="de">源语言：德语 (DE)</option>
-        <option value="la">源语言：拉丁语 (LA)</option>
-        <option value="el">源语言：希腊语 (EL)</option>
-        <option value="he">源语言：希伯来语 (HE)</option>
-        <option value="autodetect">源语言：自动识别</option>
-      </select>
-      <button type="button" class="secondary" id="swapBtn" title="互换语言">⇄</button>
-      <select id="tgtLang">
-        <option value="en" selected>目标语言：英语 (EN)</option>
-        <option value="fr">目标语言：法语 (FR)</option>
-        <option value="de">目标语言：德语 (DE)</option>
-        <option value="la">目标语言：拉丁语 (LA)</option>
-        <option value="el">目标语言：希腊语 (EL)</option>
-        <option value="he">目标语言：希伯来语 (HE)</option>
-        <option value="zh-CN">目标语言：中文 (简体)</option>
-        <option value="zh-TW">目标语言：中文 (繁体)</option>
-      </select>
-      <button type="button" id="trBtn">开始翻译</button>
-      <button type="button" class="secondary" id="useTrBtn">用译文直接搜索论文</button>
-      <label style="font-size:13px;color:#475569;display:inline-flex;align-items:center;gap:4px;">
-        <input type="checkbox" id="autoTr" checked> 输入/粘贴自动译
-      </label>
-    </div>
-    <div class="tr-result" id="trOut">译文将显示在这里（常见神学/教会史词库优先命中；词库外自动调用在线翻译）。</div>
+<section id="s1">
+<h2><i>1</i>术语翻译</h2>
+<div class="row">
+<div><label for="from">源语言</label><select id="from"></select></div>
+<div class="sw"><button id="swap" title="互换语言" aria-label="互换源语言与目标语言">⇄</button></div>
+<div><label for="to">目标语言</label><select id="to"></select></div>
+</div>
+<label for="inp">输入或粘贴检索词（多个词用“；”分隔）</label>
+<textarea id="inp" placeholder="例如：预定论；称义"></textarea>
+<div class="chips" id="ex"></div>
+<div class="acts"><button class="p" id="go">翻译</button><button id="fill">填入检索框</button><button id="add">追加为同义词</button><button id="copy">复制译文</button></div>
+<div class="out" id="out" aria-live="polite"></div>
+<div class="tag" id="tag"></div>
+</section>
 
-    <div class="section-title">二、博士论文检索框（建议填入外文关键词）</div>
-    <div class="search-box">
-      <input type="text" id="q" value="Amish" placeholder="例如：Amish、predestination、Karl Barth">
-      <button type="button" id="updBtn">更新链接</button>
-    </div>
+<section id="s2">
+<h2><i>2</i>检索式</h2>
+<label for="q">检索词（多个同义词用“；”分隔，会自动加引号并用 OR 连接）</label>
+<textarea id="q" placeholder="例如：predestination；praedestinatio"></textarea>
+<div class="opts">
+<label><input type="checkbox" id="oThesis" checked>限定博士论文</label>
+<label><input type="checkbox" id="oPdf" checked>优先全文 PDF（用于网页搜索）</label>
+</div>
+<div class="q" id="qv"></div>
+<div class="warn" id="qw"></div>
+<div class="acts"><button id="qcopy">复制检索式</button></div>
+</section>
 
-    <div class="section-title">三、动态检索直达（已修正 OR 优先级）</div>
-    <div class="links" id="search-links"></div>
+<section id="s3">
+<h2><i>3</i>论文库入口</h2>
+<div id="srcs"></div>
+<p class="hint">需要机构账号的库（如 ProQuest）会先复制检索式再打开首页，到页面中粘贴即可。各站点改版后链接可能失效，可用谷歌站内检索代替。</p>
+</section>
 
-    <div class="section-title">四、全球综合 / 国家级 / 神学 / 高校论文库入口</div>
-    <div class="links" id="directory-links"></div>
+<section id="s4">
+<h2><i>4</i>外文结果理解</h2>
+<div class="row">
+<div><label for="fsrc">原文语言</label><select id="fsrc"></select></div>
+<div><label for="ftgt">译成</label><select id="ftgt"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option></select></div>
+</div>
+<label for="ftxt">粘贴论文题目或摘要</label>
+<textarea id="ftxt" style="min-height:120px"></textarea>
+<div class="acts"><button class="p" id="fgo">翻译成中文</button></div>
+<div class="out" id="fout" aria-live="polite"></div>
+<dl id="fgl"></dl>
+<div class="tag" id="ftag"></div>
+</section>
+</main>
 
-    <div class="err-log" id="errLog"></div>
-  </div>
+<script>
+(function(){
+var LANGS=[["zh-CN","简体中文",0],["zh-TW","繁體中文",1],["en","English",2],["fr","Français",3],["de","Deutsch",4],["la","Latina",5],["el","Ελληνικά",6],["he","עברית",7],["es","Español"],["it","Italiano"],["nl","Nederlands"]];
+// 列：简体|繁体|英|法|德|拉丁|希腊|希伯来（同列多个写法用 | 分隔，第一个为输出）
+var G=[
+["预定论|预定|预定说","預定論|預定","predestination","prédestination","Prädestination","praedestinatio","προορισμός","קביעה מראש"],
+["称义","稱義","justification","justification","Rechtfertigung","iustificatio","δικαίωσις","הצדקה"],
+["因信称义","因信稱義","justification by faith","justification par la foi","Rechtfertigung aus Glauben","iustificatio ex fide","δικαίωσις ἐκ πίστεως","הצדקה על ידי אמונה"],
+["成圣","成聖","sanctification","sanctification","Heiligung","sanctificatio","ἁγιασμός","התקדשות"],
+["救赎论|救恩论","救贖論|救恩論","soteriology","sotériologie","Soteriologie","soteriologia","σωτηριολογία","סוטריולוגיה"],
+["赎罪","贖罪","atonement","expiation","Sühne","expiatio","ἱλασμός","כפרה"],
+["三位一体","三位一體","Trinity","Trinité","Dreifaltigkeit","Trinitas","Τριάς","השילוש"],
+["基督论","基督論","Christology","christologie","Christologie","christologia","Χριστολογία","כריסטולוגיה"],
+["圣灵论","聖靈論","pneumatology","pneumatologie","Pneumatologie","pneumatologia","πνευματολογία","פנאומטולוגיה"],
+["教会论","教會論","ecclesiology","ecclésiologie","Ekklesiologie","ecclesiologia","ἐκκλησιολογία","אקלסיולוגיה"],
+["末世论","末世論","eschatology","eschatologie","Eschatologie","eschatologia","ἐσχατολογία","אסכטולוגיה"],
+["圣经解释学|诠释学","聖經詮釋學|詮釋學","hermeneutics","herméneutique","Hermeneutik","hermeneutica","ἑρμηνευτική","הרמנויטיקה"],
+["恩典|恩惠","恩典|恩惠","grace","grâce","Gnade","gratia","χάρις","חסד"],
+["拣选|选召","揀選|選召","election","élection","Erwählung","electio","ἐκλογή","בחירה"],
+["自由意志","自由意志","free will","libre arbitre","freier Wille","liberum arbitrium","αὐτεξούσιον","רצון חופשי"],
+["原罪","原罪","original sin","péché originel","Erbsünde","peccatum originale","προπατορικὸν ἁμάρτημα","חטא קדמון"],
+["圣礼|圣事","聖禮|聖事","sacrament","sacrement","Sakrament","sacramentum","μυστήριον","סקרמנט"],
+["圣约|盟约","聖約|盟約","covenant","alliance","Bund","foedus","διαθήκη","ברית"],
+["护理|天意","護理|天意","providence","providence","Vorsehung","providentia","πρόνοια","השגחה"],
+["创造论","創造論","doctrine of creation","doctrine de la création","Schöpfungslehre","doctrina de creatione","κτίσις","בריאה"],
+["加尔文主义|加尔文宗","加爾文主義|加爾文宗","Calvinism","calvinisme","Calvinismus","calvinismus","Καλβινισμός","קלוויניזם"],
+["改革宗神学","改革宗神學","Reformed theology","théologie réformée","reformierte Theologie","theologia reformata","μεταρρυθμισμένη θεολογία","תיאולוגיה רפורמית"],
+["神学","神學","theology","théologie","Theologie","theologia","θεολογία","תאולוגיה"],
+["系统神学","系統神學","systematic theology","théologie systématique","systematische Theologie","theologia systematica","συστηματικὴ θεολογία","תאולוגיה שיטתית"],
+["教父学","教父學","patristics","patristique","Patristik","patrologia","πατρολογία","פטרולוגיה"],
+["宗教改革","宗教改革","Reformation","Réforme","Reformation","Reformatio","Μεταρρύθμιση","הרפורמציה"],
+["因信称义与行为","","","","","","",""]
+].slice(0,-1);
+var EX=["预定论","称义；成圣","三位一体","predestination","justification","Rechtfertigung"];
+var $=function(i){return document.getElementById(i)};
+function guard(name,fn){try{fn()}catch(e){console.error(name,e)}}
 
-  <script>
-    (function () {
-      const errLog = document.getElementById('errLog');
-      function showError(msg) {
-        errLog.style.display = 'block';
-        errLog.textContent = '诊断提示：' + msg;
-      }
+function fillSel(el,list,def){el.innerHTML="";list.forEach(function(l){var o=document.createElement("option");o.value=l[0];o.textContent=l[1];el.appendChild(o)});el.value=def}
+function col(code){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===code)return LANGS[i][2];}
+function lookup(text,s,t){var cs=col(s),ct=col(t);if(cs===undefined||ct===undefined)return null;var n=text.trim().toLowerCase();for(var i=0;i<G.length;i++){var r=G[i];if(r[cs].split("|").some(function(v){return v&&v.toLowerCase()===n})){var o=r[ct].split("|")[0];if(o)return o}}return null}
 
-      window.addEventListener('error', function (e) {
-        showError(e.message || '脚本运行异常');
-      });
+function api(text,s,t){var c=new AbortController(),tm=setTimeout(function(){c.abort()},9000);
+return fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+encodeURIComponent(s+"|"+t),{signal:c.signal}).then(function(r){return r.json()}).then(function(d){clearTimeout(tm);var x=d&&d.responseData&&d.responseData.translatedText;if(!x||/MYMEMORY WARNING|INVALID/i.test(x))throw new Error("api");return x})}
 
-      const input = document.getElementById('q');
-      const srcText = document.getElementById('srcText');
-      const srcLang = document.getElementById('srcLang');
-      const tgtLang = document.getElementById('tgtLang');
-      const trOut = document.getElementById('trOut');
-      const autoTr = document.getElementById('autoTr');
-      const searchContainer = document.getElementById('search-links');
-      const dirContainer = document.getElementById('directory-links');
+var seq=0;
+function translate(){
+var text=$("inp").value.trim(),my=++seq;
+if(!text){$("out").textContent="";$("tag").textContent="";return}
+var s=$("from").value,t=$("to").value;
+if(s===t){$("out").textContent=text;$("tag").textContent="源语言与目标语言相同。";return}
+var parts=text.split(/[；;\n]+/).map(function(p){return p.trim()}).filter(Boolean);
+$("tag").textContent="翻译中…";
+Promise.all(parts.map(function(p){var g=lookup(p,s,t);if(g)return {t:g,g:true};return api(p,s,t).then(function(x){return {t:x,g:false}}).catch(function(){return {t:"",g:false,err:true}})})).then(function(r){
+if(my!==seq)return;
+var ok=r.filter(function(x){return !x.err});
+$("out").textContent=ok.map(function(x){return x.t}).join("；");
+var gl=r.filter(function(x){return x.g}).length,mt=ok.length-gl,er=r.length-ok.length;
+var msg=[];if(gl)msg.push("神学词库 "+gl+" 项");if(mt)msg.push("机器翻译 "+mt+" 项（请人工核对）");if(er)msg.push(er+" 项翻译失败：词库未收录，且翻译接口无响应");
+$("tag").textContent="来源："+msg.join("，");
+$("tag").className="tag"+(gl&&!mt&&!er?" ok":"");
+})}
 
-      let lastTranslated = '';
-      let trTimer = null;
+// 检索式
+function build(){
+var terms=$("q").value.split(/[；;\n]+/).map(function(x){return x.trim()}).filter(Boolean);
+if(!terms.length)return "";
+var qs=terms.map(function(x){return /\s/.test(x)||terms.length>1?'"'+x.replace(/"/g,"")+'"':x});
+return qs.length>1?"("+qs.join(" OR ")+")":qs[0]}
+function opts(){return {thesis:$("oThesis").checked,pdf:$("oPdf").checked}}
+function webQ(q,o){var s=q;if(o.thesis)s+=" (dissertation OR thesis)";if(o.pdf)s+=" filetype:pdf";return s}
+function refreshQ(){
+var q=build(),o=opts();
+$("qv").textContent=q?webQ(q,o):"（在上方输入检索词）";
+var cjk=/[\u3400-\u9fff]/.test(q),lat=/[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0590-\u05FF]/.test(q.replace(/\bOR\b/g,""));
+$("qw").textContent=cjk&&lat?"检索词中混有中文和外文：外文论文库通常搜不到中文词，建议拆成中文、外文两次检索。":"";
+renderSrc()}
 
-      const theologyGlossary = {
-        '阿米什人': { en: 'Amish', fr: 'Amish', de: 'Amische' },
-        '再洗礼派': { en: 'Anabaptism', fr: 'anabaptisme', de: 'Täuferbewegung' },
-        '预定': { en: 'predestination', fr: 'prédestination', de: 'Prädestination', la: 'praedestinatio', el: 'προορισμός' },
-        '预定论': { en: 'predestination', fr: 'prédestination', de: 'Prädestinationslehre', la: 'praedestinatio', el: 'προορισμός' },
-        '双重预定论': { en: 'double predestination', fr: 'double prédestination', de: 'doppelte Prädestination', la: 'praedestinatio gemina' },
-        '拣选': { en: 'election', fr: 'élection divine', de: 'Erwählung', la: 'electio' },
-        '因信称义': { en: 'justification by faith', fr: 'justification par la foi', de: 'Rechtfertigung aus Glauben', la: 'iustificatio sola fide' },
-        '唯独圣经': { en: 'sola scriptura', fr: 'sola scriptura', de: 'sola scriptura', la: 'sola scriptura' },
-        '三位一体': { en: 'Trinity', fr: 'Trinité', de: 'Trinität', la: 'Trinitas' },
-        '基督论': { en: 'Christology', fr: 'christologie', de: 'Christologie', la: 'christologia' },
-        '圣灵论': { en: 'pneumatology', fr: 'pneumatologie', de: 'Pneumatologie' },
-        '末世论': { en: 'eschatology', fr: 'eschatologie', de: 'Eschatologie' },
-        '救赎论': { en: 'soteriology', fr: 'sotériologie', de: 'Soteriologie' },
-        '教会论': { en: 'ecclesiology', fr: 'ecclésiologie', de: 'Ekklesiologie' },
-        '系统神学': { en: 'systematic theology', fr: 'théologie systématique', de: 'systematische Theologie', la: 'theologia systematica' },
-        '圣经神学': { en: 'biblical theology', fr: 'théologie biblique', de: 'biblische Theologie' },
-        '基督教神学': { en: 'Christian theology', fr: 'théologie chrétienne', de: 'christliche Theologie' },
-        '成圣': { en: 'sanctification', fr: 'sanctification', de: 'Heiligung', la: 'sanctificatio' },
-        '恩典': { en: 'grace', fr: 'grâce', de: 'Gnade', la: 'gratia' },
-        '圣餐': { en: 'Eucharist', fr: 'eucharistie', de: 'Eucharistie', la: 'eucharistia' }
-      };
+var SRC=[
+["综合与开放获取",[
+["Google Scholar","综合学术搜索",function(q){return "https://scholar.google.com/scholar?q="+e(q+" dissertation")}],
+["谷歌网页 PDF","全文 PDF 优先",function(q,o){return "https://www.google.com/search?q="+e(webQ(q,{thesis:o.thesis,pdf:true}))}],
+["OATD","全球开放获取学位论文",function(q){return "https://oatd.org/oatd/search?q="+e(q)}],
+["NDLTD","全球电子学位论文联盟",function(q){return "https://search.ndltd.org/search.php?q="+e(q)}],
+["BASE","比勒费尔德学术搜索",function(q){return "https://www.base-search.net/Search/Results?lookfor="+e(q)+"&type=all&refid=dcdden"}],
+["CORE","开放获取论文聚合",function(q){return "https://core.ac.uk/search?q="+e(q)}],
+["WorldCat","全球馆藏目录",function(q){return "https://search.worldcat.org/search?q="+e(q)+"&itemSubType=book-thsis"}]]],
+["国家与地区",[
+["theses.fr","法国博士论文",function(q){return "https://theses.fr/?q="+e(q)}],
+["HAL theses","法国开放论文库",function(q){return "https://theses.hal.science/search/index?q="+e(q)}],
+["DiVA","北欧高校论文库",function(q){return "https://www.diva-portal.org/smash/resultList.jsf?query="+e(q)+"&dswid=-1"}],
+["CNKI 博硕士","中国知网（需访问权限）",function(q){return "https://kns.cnki.net/kns8s/defaultresult/index?kw="+e(q)}],
+["DART-Europe","欧洲论文门户（先复制再粘贴）",null,"https://www.dart-europe.org/basic-search.php"],
+["EThOS / 大英图书馆","英国论文（先复制再粘贴）",null,"https://ethos.bl.uk/Home.do"]]],
+["神学与高校知识库",[
+["ProQuest PQDT","全球博硕论文（需机构账号）",null,"https://www.proquest.com/pqdtglobal"],
+["神学院论文站内检索","Google 限定 .edu 神学院",function(q,o){return "https://www.google.com/search?q="+e(q+" (seminary OR divinity OR theology) dissertation site:edu"+(o.pdf?" filetype:pdf":""))}],
+["Durham e-Theses","杜伦大学",function(q){return "https://etheses.dur.ac.uk/cgi/search/simple?q="+e(q)}],
+["Edinburgh ERA","爱丁堡大学",function(q){return "https://era.ed.ac.uk/search?query="+e(q)}],
+["Cambridge Apollo","剑桥大学",function(q){return "https://www.repository.cam.ac.uk/search?query="+e(q)}]]]];
+function e(s){return encodeURIComponent(s)}
+function renderSrc(){
+var q=build(),o=opts(),h=$("srcs");h.innerHTML="";
+SRC.forEach(function(g){
+var t=document.createElement("h3");t.textContent=g[0];h.appendChild(t);
+var d=document.createElement("div");d.className="src";
+g[1].forEach(function(s){
+var a=document.createElement("a");a.target="_blank";a.rel="noopener noreferrer";
+a.innerHTML="<b></b><span></span>";a.firstChild.textContent=s[0];a.lastChild.textContent=s[1];
+if(!q){a.href="#";a.addEventListener("click",function(ev){ev.preventDefault();$("q").focus()})}
+else if(s[2]){a.href=s[2](/\s/.test(q)&&s[0]==="OATD"?q:q,o)}
+else{a.href=s[3];a.addEventListener("click",function(){copy(webQ(q,{thesis:false,pdf:false}))})}
+d.appendChild(a)});
+h.appendChild(d)})}
+function copy(t){if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){})}
 
-      const platforms = [
-        { name: 'ProQuest PQDT Open', desc: '综合 · 开放获取学位论文', url: 'https://pqdtopen.proquest.com/' },
-        { name: 'OATD', desc: '综合 · 全球开放获取论文', url: 'https://oatd.org/' },
-        { name: 'NDLTD', desc: '综合 · 国际电子学位论文联盟', url: 'https://ndltd.org/' },
-        { name: '英国 EThOS / BL', desc: '英国 · 大英图书馆学位论文', url: 'https://ethos.bl.uk/' },
-        { name: '法国 theses.fr', desc: '法国 · 全高校博士论文库', url: 'https://theses.fr/' },
-        { name: 'CNKI 中国知网', desc: '中文 · 硕博论文库', url: 'https://www.cnki.net/' },
-        { name: '华艺 Airiti Library', desc: '繁中 · 博硕士论文与神学', url: 'https://www.airitilibrary.com/' },
-        { name: 'CORE', desc: '综合 · 开放获取全文聚合', url: 'https://core.ac.uk/' },
-        { name: 'Google Scholar', desc: '综合 · 学术检索', url: 'https://scholar.google.com/' },
-        { name: 'TREN', desc: '神学 · 神学院博硕论文', url: 'https://www.tren.com/' },
-        { name: 'Global DTL', desc: '神学 · 全球数字神学图书馆', url: 'https://www.globaldtl.org/' },
-        { name: 'ATLA', desc: '神学 · 宗教与神学数据库', url: 'https://www.atla.com/' },
-        { name: 'Princeton Seminary', desc: '高校 · 普林斯顿神学院库', url: 'https://library.ptsem.edu/' },
-        { name: 'Harvard DASH', desc: '高校 · 哈佛开放获取库', url: 'https://dash.harvard.edu/' },
-        { name: 'Yale EliScholar', desc: '高校 · 耶鲁开放获取库', url: 'https://elischolar.library.yale.edu/' },
-        { name: 'Oxford ORA', desc: '高校 · 牛津大学仓储', url: 'https://ora.ox.ac.uk/' },
-        { name: 'Cambridge Apollo', desc: '高校 · 剑桥大学仓储', url: 'https://www.repository.cam.ac.uk/' }
-      ];
+// 外文辅助
+function chunks(t){var out=[],cur="";t.split(/(?<=[.!?。；;])\s+/).forEach(function(s){if((cur+" "+s).length>420&&cur){out.push(cur);cur=s}else cur=cur?cur+" "+s:s});if(cur)out.push(cur);return out.flatMap(function(c){var r=[];while(c.length>450){r.push(c.slice(0,450));c=c.slice(450)}r.push(c);return r})}
+function foreign(){
+var t=$("ftxt").value.trim(),s=$("fsrc").value,tg=$("ftgt").value;
+if(!t){$("fout").textContent="";return}
+$("ftag").textContent="翻译中…";$("fout").textContent="";
+var parts=chunks(t),res=[],i=0,failed=0;
+(function next(){
+if(i>=parts.length){$("fout").textContent=res.join("\n");$("ftag").textContent=failed?"部分段落翻译失败，请稍后重试。":"机器翻译，术语请对照下方词库核对。";return}
+api(parts[i],s,tg).then(function(x){res.push(x)}).catch(function(){failed++;res.push("［此段翻译失败］")}).then(function(){i++;next()})})();
+var c=col(s),dl=$("fgl");dl.innerHTML="";
+if(c!==undefined){var low=t.toLowerCase();G.forEach(function(r){var k=r[c].split("|")[0];if(k&&low.indexOf(k.toLowerCase())>-1){var a=document.createElement("dt"),b=document.createElement("dd");a.textContent=k;b.textContent="= "+r[tg==="zh-TW"?1:0].split("|")[0];dl.appendChild(a);dl.appendChild(b)}})}}
 
-      function renderDirectories() {
-        dirContainer.innerHTML = platforms.map(function (p) {
-          return '<a class="link-btn" href="' + p.url + '" target="_blank" rel="noopener">' +
-            p.name + '<span>' + p.desc + '</span></a>';
-        }).join('');
-      }
-
-      function updateLinks() {
-        const raw = (input.value || '').trim() || 'Amish';
-        const q = encodeURIComponent(raw);
-        const theoQuery = encodeURIComponent('"' + raw + '" ("Christian theology" OR "systematic theology" OR "church history") (dissertation OR thesis) filetype:pdf');
-
-        const searchSites = [
-          { name: 'Google 神学 PDF（已加括号）', desc: '精准限定神学博士论文', url: 'https://www.google.com/search?q=' + theoQuery },
-          { name: 'Google Scholar (PDF)', desc: '优先全文论文', url: 'https://scholar.google.com/scholar?q=' + encodeURIComponent(raw + ' dissertation filetype:pdf') },
-          { name: 'OATD 检索', desc: '全球开放
+// 初始化（各部分互相隔离）
+guard("selects",function(){fillSel($("from"),LANGS,"zh-CN");fillSel($("to"),LANGS,"en");fillSel($("fsrc"),LANGS.filter(function(l){return l[0].indexOf("zh")!==0}),"en")});
+guard("examples",function(){EX.forEach(function(x){var b=document.createElement("button");b.textContent=x;b.addEventListener("click",function(){$("inp").value=x;var cjk=/[\u3400-\u9fff]/.test(x);$("from").value=cjk?"zh-CN":(/[äöüß]|ung\b|keit\b/i.test(x)?"de":"en");$("to").value=cjk?"en":"zh-CN";translate()});$("ex").appendChild(b)})});
+guard("translate",function(){
+var tm;$("inp").addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(translate,600)});
+$("inp").addEventListener("paste",function(){setTimeout(translate,50)});
+$("go").addEventListener("click",translate);
+$("from").addEventListener("change",translate);$("to").addEventListener("change",translate);
+$("swap").addEventListener("click",function(){var a=$("from").value;$("from").value=$("to").value;$("to").value=a;var o=$("out").textContent;if(o)$("inp").value=o;translate()});
+$("fill").addEventListener("click",function(){var o=$("out").textContent.trim();if(o){$("q").value=o;refreshQ();$("q").scrollIntoView({behavior:"smooth",block:"center"})}});
+$("add").addEventListener("click",function(){var o=$("out").textContent.trim();if(o){var q=$("q").value.trim();$("q").value=q?q+"；"+o:o;refreshQ()}});
+$("copy").addEventListener("click",function(){copy($("out").textContent)})});
+guard("query",function(){["q","oThesis","oPdf"].forEach(function(i){$(i).addEventListener("input",refreshQ);$(i).addEventListener("change",refreshQ)});$("qcopy").addEventListener("click",function(){copy($("qv").textContent)});refreshQ()});
+guard("foreign",function(){$("fgo").addEventListener("click",foreign)});
+})();
+</script>
+</body>
+</html>
